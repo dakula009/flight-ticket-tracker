@@ -15,6 +15,7 @@ class LegResult:
     arr_time: str
     duration_minutes: int
     num_stops: int
+    layovers: List[Dict[str, Any]]  # [{"airport": "HKG", "minutes": 150}]
 
 
 @dataclass
@@ -36,7 +37,7 @@ class RankedPair:
 
 
 def candidate_to_leg(c: Candidate) -> LegResult:
-    """Convert a Candidate to a LegResult."""
+    """Convert a Candidate to a LegResult, preserving layover details."""
     return LegResult(
         price_usd=c.price_usd,
         airlines=c.airlines,
@@ -46,6 +47,7 @@ def candidate_to_leg(c: Candidate) -> LegResult:
         arr_time=c.arr_time,
         duration_minutes=c.duration_minutes,
         num_stops=c.num_stops,
+        layovers=[{"airport": l.airport, "minutes": l.minutes} for l in c.layovers],
     )
 
 

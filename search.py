@@ -43,6 +43,14 @@ def _winning_airline(rp: RankedPair) -> str:
     return "/".join(airlines) if airlines else ""
 
 
+def _winning_layovers(rp: RankedPair) -> list:
+    """Return [{"airport": "HKG", "minutes": 150}] for the winning outbound leg."""
+    opt = rp.options.get(rp.best_shape)
+    if opt is None:
+        return []
+    return opt.outbound.layovers if opt.outbound else []
+
+
 # ---------------------------------------------------------------------------
 # Dry-run helpers
 # ---------------------------------------------------------------------------
@@ -208,6 +216,7 @@ def run_normal(config: dict, limit_pairs: Optional[int]) -> None:
                 "best_price": overall_best.best_price,
                 "best_shape": overall_best.best_shape,
                 "airline": _winning_airline(overall_best),
+                "layovers": _winning_layovers(overall_best),
                 "booking_urls": booking_urls_for_pair(dataclasses.asdict(overall_best)),
             }
             if overall_best
@@ -220,6 +229,7 @@ def run_normal(config: dict, limit_pairs: Optional[int]) -> None:
                 "best_price": rp.best_price,
                 "best_shape": rp.best_shape,
                 "airline": _winning_airline(rp),
+                "layovers": _winning_layovers(rp),
                 "booking_urls": booking_urls_for_pair(dataclasses.asdict(rp)),
             }
             for rp in ranked

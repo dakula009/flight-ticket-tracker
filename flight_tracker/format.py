@@ -16,6 +16,32 @@ def _airline_str(pair_dict: Dict[str, Any]) -> str:
     return " · " + "/".join(airlines)
 
 
+def _layover_str(pair_dict: Dict[str, Any]) -> str:
+    """Build a short layover string like ' · HKG 2h30m' from a ranked-pair dict.
+    Only shows layovers for the outbound leg (most relevant for user).
+    Returns empty string if no layovers or shape is round_trip with a combined ticket."""
+    shape = pair_dict.get("best_shape", "")
+    options = pair_dict.get("options") or {}
+    opt = options.get(shape)
+    if not opt:
+        return ""
+    outbound = opt.get("outbound") or {}
+    layovers = outbound.get("layovers") or []
+    if not layovers:
+        return ""
+    parts = []
+    for lo in layovers:
+        hrs = lo["minutes"] // 60
+        mins = lo["minutes"] % 60
+        if hrs > 0 and mins > 0:
+            parts.append(f"{lo['airport']} {hrs}h{mins:02d}m")
+        elif hrs > 0:
+            parts.append(f"{lo['airport']} {hrs}h")
+        else:
+            parts.append(f"{lo['airport']} {mins}m")
+    return " · " + " + ".join(parts)
+
+
 def booking_urls_for_pair(pair_dict: Dict[str, Any]) -> List[str]:
     """
     Generate Google Flights deep-link URLs for the winning booking shape.
@@ -67,7 +93,7 @@ def format_summary(
         ret = overall_best.get("ret", "")
         price = overall_best.get("best_price", "")
         shape = overall_best.get("best_shape", "")
-        lines.append(f"{dep}→{ret} · ${price} · {shape}{_airline_str(overall_best)}")
+        lines.append(f"{dep}→{ret} · ${price} · {shape}{_airline_str(overall_best)}{_layover_str(overall_best)}")
         for url in booking_urls_for_pair(overall_best):
             lines.append(f"  {url}")
     else:
@@ -83,7 +109,7 @@ def format_summary(
         price = pair.get("best_price", "")
         shape = pair.get("best_shape", "")
         prefix = medals[i] if i < 3 else f"{i + 1}."
-        lines.append(f"  {prefix} {dep}→{ret} · ${price} · {shape}{_airline_str(pair)}")
+        lines.append(f"  {prefix} {dep}→{ret} · ${price} · {shape}{_airline_str(pair)}{_layover_str(pair)}")
         urls = booking_urls_for_pair(pair)
         if len(urls) == 1:
             lines.append(f"     {urls[0]}")

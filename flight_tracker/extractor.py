@@ -93,7 +93,7 @@ def parse_aria_label(text: str) -> Optional[Candidate]:
 
     layovers = []
     for lm in re.finditer(
-        r"Layover \(\d+ of \d+\) is a (\d+) hr(?: (\d+) min)? layover at (.+?)\.", text
+        r"Layover \(\d+ of \d+\) is a (\d+) hr(?: (\d+) min)? (?:overnight )?layover at (.+?)\.", text
     ):
         lmin = int(lm.group(1)) * 60 + int(lm.group(2) or 0)
         layovers.append(Layover(airport=lm.group(3), minutes=lmin))
