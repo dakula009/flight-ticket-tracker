@@ -1,0 +1,32 @@
+{
+  "outbound": {
+    "origin": "SFO",
+    "destinations": ["CKG", "WUH"]
+  },
+  "return": {
+    "origin": "CKG",
+    "destination": "SFO"
+  },
+  "departure_window": {
+    "start": "2026-07-01",
+    "end": "2026-07-15"
+  },
+  "trip_length_days": [20, 21, 22],
+  "constraints": {
+    "max_stops": 1,
+    "max_layover_hours": 6
+  },
+  "booking_shapes": ["round_trip", "open_jaw"],
+  "passengers": 1,
+  "currency": "USD",
+  "scraper": {
+    "headless": true,
+    "slow_mo": 200,
+    "timeout_ms": 60000,
+    "concurrency": 2
+  },
+  "output": {
+    "history_dir": "history",
+    "price_history": "price_history.json"
+  }
+}
